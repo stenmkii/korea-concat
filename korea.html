@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>韓国語 連結練習 (単語選択式 - 最終版)</title>
+    <style>
+        /* 基本スタイル */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        h1 {
+            color: #0056b3;
+            border-bottom: 3px solid #0056b3;
+            padding-bottom: 10px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+        p {
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* 問題ブロック */
+        .question-block {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+            border-left: 5px solid #ffcc00;
+            padding-left: 10px;
+        }
+        .japanese-translation {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        /* 回答エリア */
+        .answer-area {
+            border: 1px dashed #0056b3;
+            padding: 10px;
+            min-height: 40px;
+            margin-bottom: 10px;
+            background-color: #e6f7ff;
+            border-radius: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .answer-word {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* 単語ボタンエリア */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .word-button {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: background-color 0.1s;
+        }
+        .word-button:active {
+            opacity: 0.7;
+        }
+        .word-button.used {
+            background-color: #e9ecef;
+            color: #6c757d;
+            border-color: #adb5bd;
+            cursor: not-allowed;
+        }
+        
+        /* 操作ボタン */
+        .action-button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .action-button {
+            flex-grow: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+        .check-button {
+            background-color: #28a745;
+            color: white;
+        }
+        .reset-button {
+            background-color: #ffc107;
+            color: #343a40;
+        }
+
+        /* 結果表示 */
+        .result {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧩 韓国語 2文連結練習 (単語選択式 -고 のみ)</h1>
+    <p>単語を順番にタップして、正しい連結文を完成させましょう。ダミーの単語も含まれています。</p>
+
+    <div id="practice-questions">
+        </div>
+
+    <script>
+        const questions = [
+            { 
+                q: "1. 햄버거를 먹다. / 콜라를 마시다。", 
+                jp: "ハンバーガーを食べる。 / コーラを飲む。",
+                answerWords: ["햄버거를", "먹고", "콜라를", "마시다。"], // 正解の単語リスト
+                dummyWords: ["먹어서", "그리고", "주문하다"], // ダミーワード
+                explanation: "「햄버거를 먹고 콜라를 마시다。」：「〜고」は動作の順序（ハンバーガーを食べて、次にコーラを飲む）を表します。"
+            },
+            { 
+                q: "2. 치마를 입다. / 구두를 신다。", 
+                jp: "スカートを着る。 / 革靴を履く。",
+                answerWords: ["치마를", "입고", "구두를", "신다。"], 
+                dummyWords: ["입어서", "바지를", "신발을"],
+                explanation: "「치마를 입고 구두를 신다。」：「〜고」は動作の並列や順序（スカートを履き、次に靴を履く）を表します。"
+            },
+            { 
+                q: "3. 노래를 듣다. / 청소를 하다。", 
+                jp: "歌を聴く。 / 掃除をする。",
+                answerWords: ["노래를", "듣고", "청소를", "하다。"], 
+                dummyWords: ["들으면서", "빨래를", "하면"],
+                explanation: "「노래를 듣고 청소를 하다。」：「〜고」は動作の並列や順序（歌を聴いて、掃除をする）を表します。"
+            },
+            { 
+                q: "4. 숙제를 하다. / 책을 읽다。", 
+                jp: "宿題をする。 / 本を読む。",
+                answerWords: ["숙제를", "하고", "책을", "읽다。"], 
+                dummyWords: ["읽어서", "텔레비전을", "봤지만"],
+                explanation: "「숙제를 하고 책을 읽다。」：「〜고」は動作の順序（宿題をして、次に本を読む）を表します。"
+            },
+            { 
+                q: "5. 이 배우는 멋있다. / 연기를 잘 하다。", 
+                jp: "この俳優はかっこいい。 / 演技が上手だ。",
+                answerWords: ["이", "배우는", "멋있고", "연기를", "잘", "하다。"], 
+                dummyWords: ["예쁘다", "멋있어서", "하지만"],
+                explanation: "「이 배우는 멋있고 연기도 잘 하다。」：「〜고」は状態や事実の並列（かっこいいし、演技も上手だ）を表します。"
+            }
+        ];
+
+        const container = document.getElementById('practice-questions');
+
+        // 配列シャッフル関数（フィッシャー・イェーツ法）
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 問題の生成と初期化
+        questions.forEach((item, qIndex) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            
+            // 問題文と日本語訳
+            block.innerHTML = `
+                <div class="question-text">${qIndex + 1}. ${item.q}</div>
+                <div class="japanese-translation">(${item.jp})</div>
+                <div class="answer-area" id="answerArea${qIndex}">タップで最後の単語を削除</div>
+                <div class="word-bank" id="wordBank${qIndex}"></div>
+                <div class="action-button-group">
+                    <button class="action-button check-button" onclick="checkAnswer(${qIndex})">答え合わせ</button>
+                    <button class="action-button reset-button" onclick="resetQuestion(${qIndex})">リセット</button>
+                </div>
+                <div class="result" id="result${qIndex}"></div>
+            `;
+            container.appendChild(block);
+
+            // 単語ボタンの生成とシャッフル
+            initializeWordBank(qIndex);
+
+            // 状態管理用の配列を問題オブジェクトに追加
+            item.currentAnswer = [];
+        });
+        
+        // 単語バンクの初期化/リセット時に使用
+        function initializeWordBank(qIndex) {
+            const item = questions[qIndex];
+            const wordBank = document.getElementById(`wordBank${qIndex}`);
+            wordBank.innerHTML = ''; // 一旦クリア
+
+            // 正解ワードとダミーワードを結合
+            const allWords = [...item.answerWords, ...item.dummyWords];
+            
+            // 単語をシャッフル
+            const shuffledWords = shuffleArray(allWords);
+
+            // シャッフルされた単語でボタンを生成
+            shuffledWords.forEach((word, wIndex) => {
+                const button = document.createElement('button');
+                button.className = 'word-button';
+                button.textContent = word;
+                button.onclick = () => addWord(qIndex, button);
+                wordBank.appendChild(button);
+            });
+        }
+
+
+        // 単語を追加する関数
+        function addWord(qIndex, button) {
+            const question = questions[qIndex];
+            const answerArea = document.getElementById(`answerArea${qIndex}`);
+            const word = button.textContent;
+
+            // 回答欄に単語を追加
+            const answerWordElement = document.createElement('span');
+            answerWordElement.className = 'answer-word';
+            answerWordElement.textContent = word;
+            answerArea.appendChild(answerWordElement);
+
+            // 状態管理
+            question.currentAnswer.push({ word: word, button: button }); // どのボタンを使ったか記録
+
+            // ボタンを使用済みにする
+            button.classList.add('used');
+            button.onclick = null; // クリック無効化
+        }
+
+        // 最後の単語を削除する関数（回答エリアタップ時）
+        document.querySelectorAll('.answer-area').forEach((area, qIndex) => {
+            area.addEventListener('click', () => {
+                const question = questions[qIndex];
+                const answerArea = document.getElementById(`answerArea${qIndex}`);
+                
+                const lastEntry = question.currentAnswer.pop(); // 状態から削除
+
+                if (lastEntry) {
+                    answerArea.removeChild(answerArea.lastElementChild); // DOMから削除
+                    
+                    // 単語バンクのボタンを復活させる
+                    const buttonToRestore = lastEntry.button;
+                    buttonToRestore.classList.remove('used');
+                    buttonToRestore.onclick = () => addWord(qIndex, buttonToRestore);
+                }
+            });
+        });
+
+        // リセット機能
+        function resetQuestion(qIndex) {
+            const question = questions[qIndex];
+            const answerArea = document.getElementById(`answerArea${qIndex}`);
+            const resultDiv = document.getElementById(`result${qIndex}`);
+
+            question.currentAnswer = [];
+            answerArea.innerHTML = 'タップで最後の単語を削除';
+            resultDiv.style.display = 'none';
+
+            // 単語バンクを再初期化（シャッフルし直し）
+            initializeWordBank(qIndex);
+        }
+
+        // 答え合わせ機能
+        function checkAnswer(qIndex) {
+            const question = questions[qIndex];
+            const resultDiv = document.getElementById(`result${qIndex}`);
+            
+            // 回答文字列を生成（スペース区切り）
+            const userAnswer = question.currentAnswer.map(entry => entry.word).join(" ");
+            const correctAnswer = question.answerWords.join(" ");
+            
+            resultDiv.style.display = 'block';
+
+            if (userAnswer === correctAnswer) {
+                resultDiv.className = 'result correct';
+                resultDiv.innerHTML = `⭕ **正解です！**<br>文全体: ${correctAnswer}<br>解説: ${question.explanation}`;
+            } else {
+                resultDiv.className = 'result incorrect';
+                resultDiv.innerHTML = `❌ **不正解です。**<br>あなたの回答: ${userAnswer}<br>正解: ${correctAnswer}<br>解説: ${question.explanation}`;
+            }
+        }
+    </script>
+
+</body>
+</html>
